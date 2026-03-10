@@ -1,0 +1,35 @@
+# Build
+build/
+*.o
+*.a
+*.so
+*.exe
+*.out
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.env
+*.egg-info/
+dist/
+
+# Extracted game data (large, regenerated)
+extracted/
+*.pak
+*.zip
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log

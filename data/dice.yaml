@@ -1,0 +1,168 @@
+# KCD2 Farkle dice - extracted from game pak files
+# Source: Tables.pak (checksum: d57ec5c8f1c184bd)
+# Game path: /home/x/.steam/debian-installation/steamapps/common/KingdomComeDeliverance2
+# Formula: P(face) = weight / sum(weights); faces 1-6
+
+metadata:
+  source: pak_extraction
+  pak_checksum: d57ec5c8f1c184bd
+  die_count: 39
+
+dice:
+  die_aranka:
+    name: "Aranka's Die"
+    weights: [6, 1, 6, 1, 6, 1]
+    id: "6a479d81-e642-40b3-92ad-0e43793f8c66"
+  die_gamblerova_good:
+    name: "Cautious Cheater's Die"
+    weights: [5, 3, 2, 3, 5, 3]
+    id: "23e4412b-10fe-49eb-aba0-734a121cef67"
+  die_ci:
+    name: "Ci Die"
+    weights: [3, 3, 3, 3, 3, 6]
+    id: "6f0c9c31-474f-4254-9dd6-2ab54fb87060"
+  diedevil:
+    name: "Devil's Head Die"
+    weights: [1, 1, 1, 1, 1, 1]
+    special: joker
+    id: "9a9d9c0d-2c94-475d-ab72-75b8ced9ac05"
+  dieunlucky:
+    name: "Die of Misfortune"
+    weights: [1, 5, 5, 5, 5, 1]
+    id: "b41171bf-9332-44ce-96fa-7e64d6e5e92a"
+  dieeven:
+    name: "Even Die"
+    weights: [2, 8, 2, 8, 2, 8]
+    id: "3844bfed-e66b-4e97-bea4-4bf84d90ae82"
+  diefavourable:
+    name: "Favourable Die"
+    weights: [6, 0, 1, 1, 6, 4]
+    id: "bd819743-3e32-474e-8333-bebe92b16e98"
+  die_e:
+    name: "Fer Die"
+    weights: [3, 3, 3, 3, 3, 6]
+    id: "b43b8e5b-4891-48ce-a39f-143956862c96"
+  zachranaptacka_die_klobas:
+    name: "Greasy Die"
+    weights: [3, 2, 3, 2, 3, 4]
+    id: "93e67a15-6545-46d3-8820-87fd690e1f0d"
+  zachranaptacka_die_mud:
+    name: "Grimy Die"
+    weights: [1, 5, 1, 1, 7, 1]
+    id: "8ab8d048-2ca7-4bb4-a0d4-963555750bc9"
+  zikmunduvtabor_grozavgotchadie:
+    name: "Grozav's Lucky Die"
+    weights: [1, 10, 1, 1, 1, 1]
+    id: "c57c2cb4-5d16-4fbe-a55c-db20dd740efe"
+  diekingdomcome:
+    name: "Heavenly Kingdom Die"
+    weights: [7, 2, 2, 2, 2, 4]
+    id: "8895b262-ddfb-4392-a784-eee616798c96"
+  dieholytrinity:
+    name: "Holy Trinity Die"
+    weights: [4, 5, 7, 1, 1, 1]
+    id: "4ede7cfe-e698-4917-a092-a01d8ac3646f"
+  dieskull:
+    name: "Hugo's Die"
+    weights: [1, 1, 1, 1, 1, 1]
+    id: "1b1345f6-75c0-4477-b6d7-b9d73ec9d9f0"
+  die_kralova:
+    name: "King's Die"
+    weights: [4, 6, 7, 8, 4, 3]
+    id: "5a9e23d3-e8dc-4eb7-9805-3bd2fa6d8351"
+  die_gamblerova_bad:
+    name: "Lousy Gambler's Die"
+    weights: [2, 3, 2, 3, 7, 3]
+    id: "8ee58bb4-d928-4caf-9246-9a4706299543"
+  die_lu:
+    name: "Lu Die"
+    weights: [3, 3, 3, 3, 3, 6]
+    id: "75a0739e-fa75-4f99-be68-e1c3ba30d57e"
+  dielucky:
+    name: "Lucky Die"
+    weights: [6, 1, 2, 3, 4, 6]
+    id: "1bd8d5d2-f57e-48c8-8f82-df7ae1ea90d3"
+  die_matematikova:
+    name: "Mathematician's Die"
+    weights: [4, 5, 6, 7, 1, 1]
+    id: "11834cfd-bd67-41d8-8fe7-503f5076fa1d"
+  dieteeth_a:
+    name: "Molar Die"
+    weights: [1, 1, 1, 1, 1, 1]
+    id: "dccf7f80-e965-4666-957c-dbf975381fff"
+  diecursed:
+    name: "Monk's Die"
+    weights: [8, 8, 1, 1, 1, 1]
+    id: "c4f01ba9-3b75-47e6-81b8-f4da7f58a416"
+  problemovejparchant_pearldice:
+    name: "Mother-of-Pearl Die"
+    weights: [3, 1, 1, 1, 3, 3]
+    id: "86b7cd9f-2d1e-4e0d-8267-c5850a71d877"
+  dieodd:
+    name: "Odd Die"
+    weights: [8, 2, 8, 2, 8, 2]
+    id: "4c465f33-a20e-4428-b2f5-09cfc6c4f6d7"
+  dienormal:
+    name: "Ordinary Die"
+    weights: [1, 1, 1, 1, 1, 1]
+    id: "65ccc0cd-de18-4305-9d64-42bb3c6d8d30"
+  dieblue:
+    name: "Painted Die"
+    weights: [3, 1, 1, 1, 6, 3]
+    id: "fd2e7345-5584-49d1-a0f9-e69c51d2bdf0"
+  die_kolacova:
+    name: "Pie Die"
+    weights: [6, 1, 3, 3, 0, 0]
+    id: "ba357fbc-ba9b-46d1-a743-b31842cd9fd4"
+  dieteeth_b:
+    name: "Premolar Die"
+    weights: [1, 1, 1, 1, 1, 1]
+    id: "55cc9e0d-63b4-491f-a74c-098654f58e61"
+  zachranaptacka_die_sad_sergeant:
+    name: "Sad Greaser's Die"
+    weights: [6, 6, 1, 1, 6, 3]
+    id: "1f610871-6df4-4c86-a5a2-4df8dc6500df"
+  die_antiocha:
+    name: "Saint Antiochus' Die"
+    weights: [3, 1, 6, 1, 1, 3]
+    id: "329d2697-b6d2-452d-9ba9-09649a607740"
+  diebalanced:
+    name: "Shrinking Die"
+    weights: [2, 1, 1, 1, 1, 3]
+    id: "aa0b6bc8-e7f6-4777-b931-1ae81d7ef8da"
+  die_sarlatan:
+    name: "St. Stephen's Die"
+    weights: [1, 1, 1, 1, 1, 1]
+    id: "b8c8b160-9c66-4484-ae36-e775b39e4191"
+  diestripping:
+    name: "Strip Die"
+    weights: [4, 2, 2, 2, 3, 3]
+    id: "4306e2d9-f09b-444a-b05d-79c55449ef46"
+  die_tengri:
+    name: "Tengri's Die"
+    weights: [2, 1, 1, 1, 1, 1]
+    id: "6bfa4927-3af4-4871-8ecb-b3b2bf13cecb"
+  zachranaptacka_die_trojak:
+    name: "Three Die"
+    weights: [2, 1, 4, 1, 2, 1]
+    id: "85e24c29-d5b7-4792-89e4-19350e3e14ac"
+  dieunbalanced:
+    name: "Unbalanced Die"
+    weights: [3, 4, 1, 1, 2, 1]
+    id: "06d3757e-2882-4d75-99f9-1008a4e9d2d1"
+  dieadversity:
+    name: "Unlucky Die"
+    weights: [1, 3, 2, 2, 2, 1]
+    id: "5ca4ea9d-a556-4051-a90e-ad645eb16b80"
+  die_vozkova:
+    name: "Wagoner's Die"
+    weights: [1, 5, 6, 2, 2, 2]
+    id: "1c1c88ca-61dd-4b64-965a-fd1e9a840364"
+  prepadeni_diebarn:
+    name: "Weighted Die"
+    weights: [10, 1, 1, 1, 1, 1]
+    id: "f8e3162a-dff1-4099-a60f-05be4e40f7ca"
+  dieteeth_c:
+    name: "Wisdom Tooth Die"
+    weights: [1, 1, 1, 1, 1, 1]
+    id: "3a6e12fe-a494-4a34-85a9-ebdf4f1d3a14"
