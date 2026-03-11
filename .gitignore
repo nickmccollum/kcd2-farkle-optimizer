@@ -27,9 +27,11 @@ extracted/
 *.pak
 *.zip
 
-# Large generated result files (regenerate with: cd sim && ./build/farkle_sim --all ...)
+# Large generated result files (regenerate with: cd sim/build && ./farkle_sim --dice ../../data/dice.yaml --all --sweep --out-bin ../../data/results_all.bin)
 data/results_all.json
 data/results_all.bin
+data/results_all.log
+data/sweep_log.txt
 
 # OS
 .DS_Store

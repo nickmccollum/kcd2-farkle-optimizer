@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KCD2 Farkle Optimizer</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header>
+        <div class="header-content">
+            <h1>KCD2 Farkle Optimizer</h1>
+            <p class="tagline">Find the best dice loadout for Kingdom Come: Deliverance II</p>
+        </div>
+    </header>
+
+    <div class="loading-overlay" id="loading-overlay">
+        <div class="spinner"></div>
+        <p>Loading dice data&hellip;</p>
+    </div>
+
+    <main id="main-content" class="hidden">
+        <section class="inventory-section">
+            <div class="section-header">
+                <h2>Your Dice Collection</h2>
+                <div class="inventory-controls">
+                    <span class="dice-counter">
+                        <span id="total-count">0</span> dice owned
+                    </span>
+                    <button id="clear-btn" class="btn btn-ghost" disabled>Clear All</button>
+                </div>
+            </div>
+            <p class="hint" id="inventory-hint">Click <strong>+</strong> to add dice you own. Need at least 6 to see loadout rankings.</p>
+            <div class="presets">
+                <span class="preset-label">Quick start:</span>
+                <button class="btn btn-ghost preset-btn" data-preset="starter">6&times; Ordinary</button>
+                <button class="btn btn-ghost preset-btn" data-preset="mixed">3&times; Weighted + 3&times; Lucky + 6&times; Ordinary</button>
+                <button class="btn btn-ghost preset-btn" data-preset="randomize">Randomize</button>
+            </div>
+            <div id="dice-grid" class="dice-grid"></div>
+            <div class="equivalence-note" id="equiv-note"></div>
+        </section>
+
+        <section class="results-section">
+            <div class="tabs">
+                <button class="tab active" data-tab="my-loadouts">Your Best Loadouts</button>
+                <button class="tab" data-tab="leaderboard">Overall Leaderboard</button>
+            </div>
+
+            <label class="filter-toggle" id="joker-filter">
+                <input type="checkbox" id="exclude-joker" checked>
+                <span class="toggle-label">Hide Devil's Head Die (Joker) from results</span>
+            </label>
+
+            <div id="tab-my-loadouts" class="tab-content active">
+                <div id="my-results-status" class="results-status"></div>
+                <div id="score-gauge-container"></div>
+                <div class="sort-controls">
+                    <span class="sort-label">Sort by:</span>
+                    <button class="sort-btn active" data-sort="score">Score</button>
+                    <button class="sort-btn" data-sort="farkle">Lowest Farkle</button>
+                    <button class="sort-btn" data-sort="risk">Risk-Adjusted</button>
+                </div>
+                <div id="my-results-container"></div>
+                <div id="upgrades-container"></div>
+            </div>
+
+            <div id="tab-leaderboard" class="tab-content">
+                <p class="tab-intro">Top loadouts across all 2.3 million possible combinations, ranked by expected score per turn.</p>
+                <div id="leaderboard-container"></div>
+            </div>
+        </section>
+
+        <section class="info-section">
+            <details>
+                <summary>How Scoring Works</summary>
+                <div class="scoring-rules">
+                    <div class="rules-grid">
+                        <div class="rule"><span class="rule-name">Single 1</span><span class="rule-pts">100 pts</span></div>
+                        <div class="rule"><span class="rule-name">Single 5</span><span class="rule-pts">50 pts</span></div>
+                        <div class="rule"><span class="rule-name">Three of a kind</span><span class="rule-pts">Face &times; 100 (1s = 1000)</span></div>
+                        <div class="rule"><span class="rule-name">Each extra match</span><span class="rule-pts">Doubles the score</span></div>
+                        <div class="rule"><span class="rule-name">Straight 1&ndash;5</span><span class="rule-pts">500 pts</span></div>
+                        <div class="rule"><span class="rule-name">Straight 2&ndash;6</span><span class="rule-pts">750 pts</span></div>
+                        <div class="rule"><span class="rule-name">Straight 1&ndash;6</span><span class="rule-pts">1500 pts</span></div>
+                        <div class="rule"><span class="rule-name">Three pairs</span><span class="rule-pts">1500 pts</span></div>
+                        <div class="rule"><span class="rule-name">Two triplets</span><span class="rule-pts">2500 pts</span></div>
+                    </div>
+                    <p class="rule-note">Devil's Head Die is a <strong>joker</strong> &mdash; it takes the face value that maximises your score each roll. The simulation uses a greedy strategy with dice-remaining-aware banking thresholds, optimized per loadout.</p>
+                </div>
+            </details>
+            <details>
+                <summary>About This Tool</summary>
+                <div class="about-content">
+                    <p>This concept started as a Python-based Monte Carlo simulation. Over time it became clear we could just compute all possible combinations upfront and avoid having users run the simulation on their machine. Every possible 6-die loadout (2,324,784 combinations from 32 distinct die profiles) is now simulated once using a CUDA-accelerated Monte Carlo engine. Each loadout was run 100,000 times; results and farkle rates are pre-computed &mdash; filtering is instant and runs entirely in your browser.</p>
+                    <h4>Banking Strategy: Dice-Remaining-Aware Thresholds</h4>
+                    <p>When you keep rolling with fewer dice left, farkle risk rises sharply. A single fixed &ldquo;bank at 350&rdquo; rule fails for both weak and strong loadouts. We use <em>dice-remaining-aware</em> thresholds: the bank point scales with how many dice you have left. With 6 dice you might need 500 to bank; with 1 die left, the threshold drops to about 3% of that. This matches real risk.</p>
+                    <h4>Optimal Strategy Per Loadout</h4>
+                    <p>We ran a sweep across 12 different base thresholds (200 to 8000) for every loadout. Weak dice like 6× Ordinary Die perform best with <strong>conservative</strong> banking (bank early, around 250–300). Strong dice like 6× Weighted Die perform best with <strong>aggressive</strong> banking (push for 5000+). Each loadout uses its own optimal threshold in the final scores.</p>
+                    <h4>Farkle Rates &amp; Risk</h4>
+                    <p>Some loadouts score high but farkle often. We record the fraction of turns that result in a farkle so you can weigh reward vs risk. A safer set with a slightly lower expected score may be preferable if it has much lower farkle chance.</p>
+                    <h4>Scoring Update (Mar 2026)</h4>
+                    <p>We cross-checked against KCD2 guides (IGN, kcd2.org) and added two previously missing 5-dice straights: <strong>1–5</strong> (500 pts) and <strong>2–6</strong> (750 pts). The full simulation was re-run with the corrected scoring; all 2.3M loadouts now reflect accurate KCD2 rules.</p>
+                </div>
+            </details>
+            <details>
+                <summary>AI-Assisted Development</summary>
+                <div class="about-content">
+                    <p><strong>CUDA optimization:</strong> AI was used to optimize the simulation engine, improving GPU utilization and cutting run times significantly. That speedup allowed many more iterations per loadout, which in turn improved the search for optimal banking thresholds and more reliable expected scores.</p>
+                    <p><strong>Site UX:</strong> AI also helped refine the web interface — the dice grid, results layout, upgrade suggestions, and overall flow — to make the tool smoother and easier to use.</p>
+                </div>
+            </details>
+        </section>
+    </main>
+
+    <footer>
+        <p>Data extracted from KCD2 game files. Not affiliated with Warhorse Studios.</p>
+    </footer>
+
+    <script src="app.js?v=2"></script>
+</body>
+</html>
