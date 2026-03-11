@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0e0e18">
     <title>KCD2 Farkle Optimizer</title>
     <link rel="stylesheet" href="style.css">
 </head>
@@ -20,7 +21,7 @@
     </div>
 
     <main id="main-content" class="hidden">
-        <section class="inventory-section">
+        <section id="inventory-section" class="inventory-section">
             <div class="section-header">
                 <h2>Your Dice Collection</h2>
                 <div class="inventory-controls">
@@ -51,9 +52,13 @@
                 <input type="checkbox" id="exclude-joker" checked>
                 <span class="toggle-label">Hide Devil's Head Die (Joker) from results</span>
             </label>
+            <p class="metrics-explainer">
+                <strong>Expected score</strong> is the average points per turn for that loadout (from 100k simulated turns using optimal banking).<br>
+<strong>Farkle%</strong> is how often a turn ended with no bankable dice &mdash; lower is safer, but some high-scoring loadouts farkle more often.
+            </p>
 
             <div id="tab-my-loadouts" class="tab-content active">
-                <div id="my-results-status" class="results-status"></div>
+                <div id="my-results-status" class="results-status" aria-live="polite" aria-atomic="true"></div>
                 <div id="score-gauge-container"></div>
                 <div class="sort-controls">
                     <span class="sort-label">Sort by:</span>
