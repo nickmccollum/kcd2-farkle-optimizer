@@ -135,6 +135,7 @@ int main(int argc, char *argv[])
     std::string have_str;
     bool use_all   = false;
     bool use_json  = false;
+    bool sims_set  = false;
     int  sims      = 100'000;
     int  top_n     = 10;
     int  bank      = 350;  // bank once turn_score >= this
@@ -148,6 +149,7 @@ int main(int argc, char *argv[])
             use_all = true;
         } else if (std::strcmp(argv[i], "--sims") == 0 && i + 1 < argc) {
             sims = std::stoi(argv[++i]);
+            sims_set = true;
         } else if (std::strcmp(argv[i], "--top") == 0 && i + 1 < argc) {
             top_n = std::stoi(argv[++i]);
         } else if (std::strcmp(argv[i], "--bank") == 0 && i + 1 < argc) {
@@ -190,10 +192,44 @@ int main(int argc, char *argv[])
     // Build pool (die pointer + available count)
     // ------------------------------------------------------------------
     std::vector<std::pair<const Die *, int>> pool;
+    std::map<std::string, std::vector<std::string>> die_aliases;
 
     if (use_all) {
+        // Deduplicate: dice with identical weights + joker status are
+        // statistically interchangeable.  Collapse them to one representative
+        // and record the equivalences for display.
+        struct Profile {
+            std::array<int, 6> w;
+            bool joker;
+            bool operator<(const Profile &o) const {
+                if (w != o.w) return w < o.w;
+                return joker < o.joker;
+            }
+        };
+        std::map<Profile, std::vector<const Die *>> groups;
         for (const Die &d : all_dice)
-            pool.push_back({&d, 6}); // unlimited for --all
+            groups[{d.weights, d.is_joker}].push_back(&d);
+
+        for (auto &[prof, members] : groups) {
+            std::sort(members.begin(), members.end(),
+                      [](const Die *a, const Die *b) {
+                          return a->name < b->name;
+                      });
+            pool.push_back({members[0], 6});
+            if (members.size() > 1) {
+                std::vector<std::string> names;
+                for (const Die *m : members) names.push_back(m->name);
+                die_aliases[members[0]->name] = std::move(names);
+            }
+        }
+        std::fprintf(stderr, "Deduplicated %zu → %zu distinct die profiles\n",
+                     all_dice.size(), groups.size());
+        for (auto &[rep, aliases] : die_aliases) {
+            std::fprintf(stderr, "  %s", aliases[0].c_str());
+            for (size_t i = 1; i < aliases.size(); ++i)
+                std::fprintf(stderr, " = %s", aliases[i].c_str());
+            std::fprintf(stderr, "\n");
+        }
     } else {
         auto wanted = parse_have(have_str);
         for (auto &[name, cnt] : wanted) {
@@ -230,15 +266,17 @@ int main(int argc, char *argv[])
         std::vector<std::pair<const Die *, int>> current;
         enumerate(pool, 0, 6, current, loadouts);
     }
-    // Warn and auto-scale for very large combination sets.
+    // Auto-scale sims for large combination sets (only when not explicitly set).
     const int LARGE_SET = 100'000;
-    if (static_cast<int>(loadouts.size()) > LARGE_SET && sims > 1000) {
+    if (!sims_set && static_cast<int>(loadouts.size()) > LARGE_SET) {
         int auto_sims = std::max(500, 100'000'000 / static_cast<int>(loadouts.size()));
-        std::fprintf(stderr,
-            "Warning: %zu loadouts is large. Auto-reducing sims to %d for speed.\n"
-            "         Use --sims N to override.\n",
-            loadouts.size(), auto_sims);
-        sims = auto_sims;
+        if (auto_sims < sims) {
+            std::fprintf(stderr,
+                "Note: auto-scaling sims from %d to %d for %zu loadouts.\n"
+                "      Use --sims N to override.\n",
+                sims, auto_sims, loadouts.size());
+            sims = auto_sims;
+        }
     }
 
     std::fprintf(stderr, "Evaluating %zu loadout(s) × %d simulations each "
@@ -261,10 +299,9 @@ int main(int argc, char *argv[])
     // ------------------------------------------------------------------
     std::vector<int> order(loadouts.size());
     std::iota(order.begin(), order.end(), 0);
-    std::sort(order.begin(), order.end(),
-              [&](int a, int b) { return scores[a] > scores[b]; });
-
     int show = std::min(top_n, static_cast<int>(loadouts.size()));
+    std::partial_sort(order.begin(), order.begin() + show, order.end(),
+                      [&](int a, int b) { return scores[a] > scores[b]; });
 
     if (use_json) {
         std::cout << "[\n";
@@ -298,6 +335,16 @@ int main(int argc, char *argv[])
                       << std::setw(14) << std::fixed << std::setprecision(1)
                       << scores[i] << "  "
                       << describe_loadout(loadouts[i]) << "\n";
+        }
+    }
+
+    if (!use_json && !die_aliases.empty()) {
+        std::cout << "\nEquivalent dice (same weight distribution):\n";
+        for (auto &[rep, aliases] : die_aliases) {
+            std::cout << "  " << aliases[0];
+            for (size_t i = 1; i < aliases.size(); ++i)
+                std::cout << " = " << aliases[i];
+            std::cout << "\n";
         }
     }
 

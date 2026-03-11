@@ -110,6 +110,8 @@ std::vector<Die> load_dice_yaml(const std::string &path)
                 int x;
                 while (ss >> x) w.push_back(x);
                 if (w.size() == 6) {
+                    for (int i = 0; i < 6; ++i)
+                        current.weights[i] = w[i];
                     float total = 0.f;
                     for (int wi : w) total += static_cast<float>(wi);
                     for (int i = 0; i < 6; ++i)

@@ -10,6 +10,7 @@ if(NOT CMAKE_BUILD_TYPE)
 endif()
 
 find_package(CUDAToolkit REQUIRED)
+find_package(OpenMP)
 
 add_executable(farkle_sim
     src/main.cpp
@@ -20,10 +21,15 @@ add_executable(farkle_sim
 target_include_directories(farkle_sim PRIVATE include)
 target_link_libraries(farkle_sim PRIVATE CUDA::curand)
 
-# sm_75 = Turing (RTX 20xx), sm_86 = Ampere (RTX 30xx), sm_89 = Ada Lovelace (RTX 40xx)
+if(OpenMP_CXX_FOUND)
+    target_link_libraries(farkle_sim PRIVATE OpenMP::OpenMP_CXX)
+    # Pass OpenMP flag to nvcc's host compiler for .cu host code
+    target_compile_options(farkle_sim PRIVATE
+        $<$<COMPILE_LANGUAGE:CUDA>:-Xcompiler=${OpenMP_CXX_FLAGS}>)
+endif()
+
 set_target_properties(farkle_sim PROPERTIES
-    CUDA_SEPARABLE_COMPILATION ON
-    CUDA_ARCHITECTURES "75;86;89"
+    CUDA_ARCHITECTURES "89"
 )
 
 target_compile_options(farkle_sim PRIVATE
