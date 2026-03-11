@@ -3,13 +3,15 @@
 #include <curand_philox4x32_x.h>
 
 // ---------------------------------------------------------------------------
-// KCD2 Farkle scoring rules
+// KCD2 Farkle scoring rules (per IGN, kcd2.org, Reality Remake)
 //
 // Singles:          1 = 100 pts,  5 = 50 pts
 // n-of-a-kind:      1s: 1000 × 2^(n-3),  others: face×100 × 2^(n-3)  (n≥3)
-// Straight 1-6:     1500 pts  (all 6 dice must be active)
-// Three pairs:      1500 pts  (all 6 dice)
-// Two triplets:     2500 pts  (all 6 dice)
+// Straight 1-5:     500 pts  (5 dice)
+// Straight 2-6:     750 pts  (5 dice)
+// Straight 1-6:     1500 pts  (6 dice)
+// Three pairs:      1500 pts  (6 dice; not in all KCD2 guides, kept for compatibility)
+// Two triplets:     2500 pts  (6 dice; same)
 // ---------------------------------------------------------------------------
 
 // Score for n of face `face` (face in 1-6, n >= 3).
@@ -20,7 +22,7 @@ __device__ __forceinline__ int nofakind_score(int face, int n)
 }
 
 // Score ALL dice described by counts[1..6] in a single roll of n_active dice.
-// Full-board combos only checked when n_active == 6.
+// Full-board combos only checked when n_active == 6; 5-dice straights when n_active == 5.
 __device__ __forceinline__ int score_counts(const int counts[7], int n_active)
 {
     if (n_active == 6) {
@@ -39,6 +41,14 @@ __device__ __forceinline__ int score_counts(const int counts[7], int n_active)
         #pragma unroll
         for (int v = 1; v <= 6; ++v) if (counts[v] == 2) ++pairs;
         if (pairs == 3) return 1500;
+    } else if (n_active == 5) {
+        // 5-dice straights (per IGN, kcd2.org): 2-6 = 750, 1-5 = 500
+        bool straight_26 = (counts[1] == 0 && counts[2] == 1 && counts[3] == 1 &&
+                           counts[4] == 1 && counts[5] == 1 && counts[6] == 1);
+        if (straight_26) return 750;
+        bool straight_15 = (counts[1] == 1 && counts[2] == 1 && counts[3] == 1 &&
+                           counts[4] == 1 && counts[5] == 1 && counts[6] == 0);
+        if (straight_15) return 500;
     }
 
     int score = 0;
@@ -121,6 +131,12 @@ __device__ __forceinline__ int greedy_keep(
         #pragma unroll
         for (int v = 1; v <= 6; ++v) if (counts[v] == 2) ++pairs;
         if (pairs == 3) { *kept_mask_out = 0x3Fu; return total_score; }
+    } else if (n_active == 5) {
+        bool straight_26 = (counts[1] == 0 && counts[2] == 1 && counts[3] == 1 &&
+                            counts[4] == 1 && counts[5] == 1 && counts[6] == 1);
+        bool straight_15 = (counts[1] == 1 && counts[2] == 1 && counts[3] == 1 &&
+                            counts[4] == 1 && counts[5] == 1 && counts[6] == 0);
+        if (straight_26 || straight_15) { *kept_mask_out = 0x1Fu; return total_score; }
     }
 
     unsigned int kept = 0;
@@ -155,15 +171,24 @@ __device__ __forceinline__ int roll_die(const float cum[6], curandStatePhilox4_3
 //
 // cum_probs[d][f]: cumulative P(face ≤ f+1) for die d.  cum_probs[d][5] = 1.
 // joker_mask:      bitmask of joker dice (0-5).
-// bank_threshold:  bank once turn_score >= this (0 = always continue).
+// bank_base:       base banking parameter. Scaled by dice remaining:
+//                  threshold[n] = bank_base * n^2 / 36
+//                  (0 = always continue, never bank).
 // ---------------------------------------------------------------------------
 __device__ int simulate_turn(
     const float cum_probs[6][6],
     unsigned int joker_mask,
-    int          bank_threshold,
+    int          bank_base,
     curandStatePhilox4_32_10_t *rng)
 {
     const int MAX_ROLLS = 60;
+
+    // Precompute banking thresholds for each dice-remaining count (1..6).
+    // Index 0 = 1 die remaining, index 5 = 6 dice remaining.
+    int thresholds[6];
+    #pragma unroll
+    for (int i = 0; i < 6; ++i)
+        thresholds[i] = bank_base * (i + 1) * (i + 1) / 36;
 
     int active[6]  = {0, 1, 2, 3, 4, 5};
     int n_active   = 6;
@@ -190,7 +215,7 @@ __device__ int simulate_turn(
 
         turn_score += roll_score;
 
-        if (bank_threshold > 0 && turn_score >= bank_threshold) break;
+        if (bank_base > 0 && turn_score >= thresholds[n_active - 1]) break;
 
         int new_active[6];
         int new_n = 0;

@@ -3,9 +3,11 @@
 
 #include <algorithm>
 #include <array>
+#include <cstdint>
 #include <cstdio>
 #include <cstring>
 #include <filesystem>
+#include <fstream>
 #include <iomanip>
 #include <iostream>
 #include <map>
@@ -18,10 +20,6 @@
 // ---------------------------------------------------------------------------
 // Combination enumeration
 // ---------------------------------------------------------------------------
-
-// Enumerate all multisets of size 6 drawn from `pool`, respecting per-die
-// count limits.  `pool[i]` = (Die pointer, max available count).
-// Results are appended to `out`.
 
 static void enumerate(
     const std::vector<std::pair<const Die *, int>> &pool,
@@ -39,7 +37,6 @@ static void enumerate(
         return;
     }
     if (idx >= static_cast<int>(pool.size())) return;
-    // Must take enough from this die to leave remaining slots fillable.
     int max_future = 0;
     for (int j = idx + 1; j < static_cast<int>(pool.size()); ++j)
         max_future += pool[j].second;
@@ -65,19 +62,25 @@ static void usage(const char *prog)
         "\n"
         "Options:\n"
         "  --dice PATH          Path to dice.yaml  (default: ../data/dice.yaml)\n"
-        "  --have \"Die:N,...\"   Dice you own with counts, e.g. \"Weighted Die:2,Lucky Die:1\"\n"
+        "  --have \"Die:N,...\"   Dice you own with counts\n"
         "  --all                Use every die in dice.yaml (1 of each, 6 needed)\n"
         "  --sims N             Simulations per loadout  (default: 100000)\n"
-        "  --bank N             Bank when turn score >= N (default: 350)\n"
+        "  --bank N             Bank base parameter (default: 350)\n"
+        "  --sweep              Optimize bank threshold per loadout (overrides --bank)\n"
         "  --top N              Print top N results      (default: 10)\n"
         "  --json               Output JSON instead of plain text\n"
+        "  --out-bin PATH       Write binary results file (v2 with farkle rates)\n"
         "\n"
         "If neither --have nor --all is given, --all is assumed.\n"
         "\n"
+        "Sweep mode runs simulations at multiple bank thresholds, picks the\n"
+        "optimal one per loadout, then does a final high-accuracy run.\n"
+        "\n"
         "Examples:\n"
         "  %s --have \"Lucky Die:3,Weighted Die:2,Ordinary Die:2\" --sims 200000\n"
+        "  %s --all --sweep --out-bin ../data/results_all.bin\n"
         "  %s --all --top 20\n",
-        prog, prog, prog);
+        prog, prog, prog, prog);
 }
 
 static std::map<std::string, int> parse_have(const std::string &s)
@@ -88,7 +91,6 @@ static std::map<std::string, int> parse_have(const std::string &s)
     while (std::getline(ss, token, ',')) {
         auto colon = token.rfind(':');
         if (colon == std::string::npos) {
-            // No count given — default 1
             std::string name = token;
             while (!name.empty() && name.front() == ' ') name.erase(0, 1);
             while (!name.empty() && name.back()  == ' ') name.pop_back();
@@ -126,6 +128,73 @@ static std::string describe_loadout(const std::array<const Die *, 6> &loadout)
 }
 
 // ---------------------------------------------------------------------------
+// Binary export (v2 format: includes farkle rate)
+//
+// Header: uint32 version(2), uint32 n_entries, uint32 n_dice_types
+// Names:  n_dice_types null-terminated strings
+// Entries (sorted by score desc):
+//   uint8[6] die_indices + float32 score + float32 farkle_rate = 14 bytes
+// ---------------------------------------------------------------------------
+
+static void write_binary(
+    const std::string &path,
+    const std::vector<std::array<const Die *, 6>> &loadouts,
+    const std::vector<double> &scores,
+    const std::vector<double> &farkle_rates,
+    const std::vector<int> &order,
+    const std::vector<std::pair<const Die *, int>> &pool)
+{
+    // Build die name -> index mapping from the pool.
+    std::vector<std::string> die_names;
+    std::map<const Die *, uint8_t> die_to_idx;
+    for (auto &[die, _cnt] : pool) {
+        die_to_idx[die] = static_cast<uint8_t>(die_names.size());
+        die_names.push_back(die->name);
+    }
+
+    std::ofstream out(path, std::ios::binary);
+    if (!out) throw std::runtime_error("Cannot open " + path + " for writing");
+
+    uint32_t version     = 2;
+    uint32_t n_entries   = static_cast<uint32_t>(order.size());
+    uint32_t n_die_types = static_cast<uint32_t>(die_names.size());
+
+    out.write(reinterpret_cast<const char *>(&version), 4);
+    out.write(reinterpret_cast<const char *>(&n_entries), 4);
+    out.write(reinterpret_cast<const char *>(&n_die_types), 4);
+
+    for (auto &name : die_names) {
+        out.write(name.c_str(), name.size() + 1);
+    }
+
+    for (int idx : order) {
+        uint8_t indices[6];
+        for (int d = 0; d < 6; ++d)
+            indices[d] = die_to_idx.at(loadouts[idx][d]);
+        out.write(reinterpret_cast<const char *>(indices), 6);
+
+        float score_f = static_cast<float>(scores[idx]);
+        out.write(reinterpret_cast<const char *>(&score_f), 4);
+
+        float farkle_f = static_cast<float>(farkle_rates[idx]);
+        out.write(reinterpret_cast<const char *>(&farkle_f), 4);
+    }
+
+    std::fprintf(stderr, "Wrote %u entries to %s (%.1f MB)\n",
+                 n_entries, path.c_str(),
+                 static_cast<double>(out.tellp()) / (1024.0 * 1024.0));
+}
+
+// ---------------------------------------------------------------------------
+// Sweep: bank_base values to test
+// ---------------------------------------------------------------------------
+
+static const int SWEEP_BASES[] = {
+    200, 300, 400, 500, 650, 800, 1000, 1500, 2000, 3000, 5000, 8000
+};
+static constexpr int N_SWEEP = sizeof(SWEEP_BASES) / sizeof(SWEEP_BASES[0]);
+
+// ---------------------------------------------------------------------------
 // main
 // ---------------------------------------------------------------------------
 
@@ -133,12 +202,14 @@ int main(int argc, char *argv[])
 {
     std::string dice_path = "../data/dice.yaml";
     std::string have_str;
+    std::string out_bin_path;
     bool use_all   = false;
     bool use_json  = false;
+    bool use_sweep = false;
     bool sims_set  = false;
     int  sims      = 100'000;
     int  top_n     = 10;
-    int  bank      = 350;  // bank once turn_score >= this
+    int  bank      = 350;
 
     for (int i = 1; i < argc; ++i) {
         if (std::strcmp(argv[i], "--dice") == 0 && i + 1 < argc) {
@@ -154,8 +225,12 @@ int main(int argc, char *argv[])
             top_n = std::stoi(argv[++i]);
         } else if (std::strcmp(argv[i], "--bank") == 0 && i + 1 < argc) {
             bank = std::stoi(argv[++i]);
+        } else if (std::strcmp(argv[i], "--sweep") == 0) {
+            use_sweep = true;
         } else if (std::strcmp(argv[i], "--json") == 0) {
             use_json = true;
+        } else if (std::strcmp(argv[i], "--out-bin") == 0 && i + 1 < argc) {
+            out_bin_path = argv[++i];
         } else if (std::strcmp(argv[i], "--help") == 0 ||
                    std::strcmp(argv[i], "-h") == 0) {
             usage(argv[0]);
@@ -174,7 +249,6 @@ int main(int argc, char *argv[])
     // ------------------------------------------------------------------
     std::vector<Die> all_dice;
     try {
-        // Resolve path relative to the binary's location if relative.
         std::string resolved = dice_path;
         if (!std::filesystem::exists(resolved)) {
             auto bin_dir = std::filesystem::path(argv[0]).parent_path();
@@ -189,15 +263,12 @@ int main(int argc, char *argv[])
                  all_dice.size(), dice_path.c_str());
 
     // ------------------------------------------------------------------
-    // Build pool (die pointer + available count)
+    // Build pool
     // ------------------------------------------------------------------
     std::vector<std::pair<const Die *, int>> pool;
     std::map<std::string, std::vector<std::string>> die_aliases;
 
     if (use_all) {
-        // Deduplicate: dice with identical weights + joker status are
-        // statistically interchangeable.  Collapse them to one representative
-        // and record the equivalences for display.
         struct Profile {
             std::array<int, 6> w;
             bool joker;
@@ -247,7 +318,6 @@ int main(int argc, char *argv[])
         }
     }
 
-    // Check that the pool has at least 6 dice total.
     int total_available = 0;
     for (auto &[d, cnt] : pool) total_available += cnt;
     if (total_available < 6) {
@@ -266,9 +336,10 @@ int main(int argc, char *argv[])
         std::vector<std::pair<const Die *, int>> current;
         enumerate(pool, 0, 6, current, loadouts);
     }
-    // Auto-scale sims for large combination sets (only when not explicitly set).
+
     const int LARGE_SET = 100'000;
-    if (!sims_set && static_cast<int>(loadouts.size()) > LARGE_SET) {
+    if (!sims_set && !use_sweep &&
+        static_cast<int>(loadouts.size()) > LARGE_SET) {
         int auto_sims = std::max(500, 100'000'000 / static_cast<int>(loadouts.size()));
         if (auto_sims < sims) {
             std::fprintf(stderr,
@@ -279,29 +350,110 @@ int main(int argc, char *argv[])
         }
     }
 
-    std::fprintf(stderr, "Evaluating %zu loadout(s) × %d simulations each "
-                         "(bank threshold: %d)...\n",
-                 loadouts.size(), sims, bank);
+    const int n = static_cast<int>(loadouts.size());
 
     // ------------------------------------------------------------------
-    // Run simulation
+    // Run simulation (sweep or single)
     // ------------------------------------------------------------------
     std::vector<double> scores;
+    std::vector<double> farkle_rates;
+    std::vector<int> best_bank_bases(n, bank);
+
     try {
-        run_simulation(loadouts, sims, bank, scores);
+        if (use_sweep) {
+            // Phase 1: Coarse sweep across bank_base values.
+            int coarse_sims = sims_set ? sims : 20'000;
+            std::fprintf(stderr,
+                "\n=== SWEEP MODE: %d bank_base values × %zu loadouts × %d sims ===\n",
+                N_SWEEP, loadouts.size(), coarse_sims);
+
+            std::vector<double> best_scores(n, -1.0);
+
+            for (int si = 0; si < N_SWEEP; ++si) {
+                int base = SWEEP_BASES[si];
+                std::fprintf(stderr, "\n--- Sweep %d/%d: bank_base = %d ---\n",
+                             si + 1, N_SWEEP, base);
+
+                std::vector<int> banks(n, base);
+                std::vector<double> sweep_scores, sweep_farkles;
+                run_simulation(loadouts, coarse_sims, banks,
+                               sweep_scores, sweep_farkles);
+
+                for (int i = 0; i < n; ++i) {
+                    if (sweep_scores[i] > best_scores[i]) {
+                        best_scores[i]      = sweep_scores[i];
+                        best_bank_bases[i]   = base;
+                    }
+                }
+            }
+
+            // Report sweep statistics.
+            std::map<int, int> base_histogram;
+            for (int i = 0; i < n; ++i)
+                ++base_histogram[best_bank_bases[i]];
+            std::fprintf(stderr,
+                "\nSweep results — optimal bank_base distribution:\n");
+            for (auto &[base, count] : base_histogram)
+                std::fprintf(stderr, "  bank_base %5d: %d loadouts (%.1f%%)\n",
+                             base, count, 100.0 * count / n);
+
+            // Phase 2: Final run with per-loadout optimal thresholds.
+            int final_sims = sims_set ? sims : 100'000;
+            std::fprintf(stderr,
+                "\n=== FINAL RUN: %zu loadouts × %d sims (per-loadout optimal thresholds) ===\n",
+                loadouts.size(), final_sims);
+
+            run_simulation(loadouts, final_sims, best_bank_bases,
+                           scores, farkle_rates);
+
+        } else {
+            // Single-threshold run.
+            std::fprintf(stderr,
+                "Evaluating %zu loadout(s) × %d simulations each "
+                "(bank_base: %d)...\n",
+                loadouts.size(), sims, bank);
+
+            std::vector<int> banks(n, bank);
+            run_simulation(loadouts, sims, banks, scores, farkle_rates);
+        }
     } catch (const std::exception &e) {
         std::fprintf(stderr, "Simulation error: %s\n", e.what());
         return 1;
     }
 
     // ------------------------------------------------------------------
-    // Sort and print results
+    // Sort results
     // ------------------------------------------------------------------
-    std::vector<int> order(loadouts.size());
+    std::vector<int> order(n);
     std::iota(order.begin(), order.end(), 0);
-    int show = std::min(top_n, static_cast<int>(loadouts.size()));
-    std::partial_sort(order.begin(), order.begin() + show, order.end(),
-                      [&](int a, int b) { return scores[a] > scores[b]; });
+
+    if (!out_bin_path.empty()) {
+        // Full sort for binary export.
+        std::sort(order.begin(), order.end(),
+                  [&](int a, int b) { return scores[a] > scores[b]; });
+    } else {
+        int show = std::min(top_n, n);
+        std::partial_sort(order.begin(), order.begin() + show, order.end(),
+                          [&](int a, int b) { return scores[a] > scores[b]; });
+    }
+
+    // ------------------------------------------------------------------
+    // Binary export
+    // ------------------------------------------------------------------
+    if (!out_bin_path.empty()) {
+        try {
+            write_binary(out_bin_path, loadouts, scores, farkle_rates,
+                         order, pool);
+        } catch (const std::exception &e) {
+            std::fprintf(stderr, "Binary export error: %s\n", e.what());
+            return 1;
+        }
+    }
+
+    // ------------------------------------------------------------------
+    // Print results (text or JSON)
+    // ------------------------------------------------------------------
+    int show = std::min(top_n, n);
 
     if (use_json) {
         std::cout << "[\n";
@@ -312,6 +464,9 @@ int main(int argc, char *argv[])
             std::cout << "  {\"rank\": " << rank + 1
                       << ", \"expected_score\": " << std::fixed
                       << std::setprecision(1) << scores[i]
+                      << ", \"farkle_rate\": " << std::setprecision(4)
+                      << farkle_rates[i]
+                      << ", \"bank_base\": " << best_bank_bases[i]
                       << ", \"loadout\": [";
             bool first = true;
             for (auto &[name, cnt] : counts) {
@@ -326,14 +481,17 @@ int main(int argc, char *argv[])
         }
         std::cout << "]\n";
     } else {
-        std::cout << "\nRank  Expected Score  Loadout\n";
-        std::cout << "----  --------------  ";
+        std::cout << "\nRank  Expected Score  Farkle%  Bank  Loadout\n";
+        std::cout << "----  --------------  -------  ----  ";
         std::cout << std::string(50, '-') << "\n";
         for (int rank = 0; rank < show; ++rank) {
             int i = order[rank];
             std::cout << std::setw(4) << rank + 1 << "  "
                       << std::setw(14) << std::fixed << std::setprecision(1)
                       << scores[i] << "  "
+                      << std::setw(6) << std::setprecision(1)
+                      << (farkle_rates[i] * 100.0) << "%  "
+                      << std::setw(4) << best_bank_bases[i] << "  "
                       << describe_loadout(loadouts[i]) << "\n";
         }
     }
