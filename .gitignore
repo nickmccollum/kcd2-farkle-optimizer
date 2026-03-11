@@ -27,6 +27,10 @@ extracted/
 *.pak
 *.zip
 
+# Large generated result files (regenerate with: cd sim && ./build/farkle_sim --all ...)
+data/results_all.json
+data/results_all.bin
+
 # OS
 .DS_Store
 Thumbs.db

@@ -1,0 +1,916 @@
+{
+  "dice": [
+    {
+      "name": "Aranka's Die",
+      "key": "die_aranka",
+      "id": "6a479d81-e642-40b3-92ad-0e43793f8c66",
+      "weights": [
+        6,
+        1,
+        6,
+        1,
+        6,
+        1
+      ],
+      "probabilities": [
+        0.2857,
+        0.0476,
+        0.2857,
+        0.0476,
+        0.2857,
+        0.0476
+      ],
+      "special": null,
+      "description": ""
+    },
+    {
+      "name": "Cautious Cheater's Die",
+      "key": "die_gamblerova_good",
+      "id": "23e4412b-10fe-49eb-aba0-734a121cef67",
+      "weights": [
+        5,
+        3,
+        2,
+        3,
+        5,
+        3
+      ],
+      "probabilities": [
+        0.2381,
+        0.1429,
+        0.0952,
+        0.1429,
+        0.2381,
+        0.1429
+      ],
+      "special": null,
+      "description": ""
+    },
+    {
+      "name": "Ci Die",
+      "key": "die_ci",
+      "id": "6f0c9c31-474f-4254-9dd6-2ab54fb87060",
+      "weights": [
+        3,
+        3,
+        3,
+        3,
+        3,
+        6
+      ],
+      "probabilities": [
+        0.1429,
+        0.1429,
+        0.1429,
+        0.1429,
+        0.1429,
+        0.2857
+      ],
+      "special": null,
+      "description": ""
+    },
+    {
+      "name": "Devil's Head Die",
+      "key": "diedevil",
+      "id": "9a9d9c0d-2c94-475d-ab72-75b8ced9ac05",
+      "weights": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "probabilities": [
+        0.1667,
+        0.1667,
+        0.1667,
+        0.1667,
+        0.1667,
+        0.1667
+      ],
+      "special": "joker",
+      "description": ""
+    },
+    {
+      "name": "Die of Misfortune",
+      "key": "dieunlucky",
+      "id": "b41171bf-9332-44ce-96fa-7e64d6e5e92a",
+      "weights": [
+        1,
+        5,
+        5,
+        5,
+        5,
+        1
+      ],
+      "probabilities": [
+        0.0455,
+        0.2273,
+        0.2273,
+        0.2273,
+        0.2273,
+        0.0455
+      ],
+      "special": null,
+      "description": ""
+    },
+    {
+      "name": "Even Die",
+      "key": "dieeven",
+      "id": "3844bfed-e66b-4e97-bea4-4bf84d90ae82",
+      "weights": [
+        2,
+        8,
+        2,
+        8,
+        2,
+        8
+      ],
+      "probabilities": [
+        0.0667,
+        0.2667,
+        0.0667,
+        0.2667,
+        0.0667,
+        0.2667
+      ],
+      "special": null,
+      "description": ""
+    },
+    {
+      "name": "Favourable Die",
+      "key": "diefavourable",
+      "id": "bd819743-3e32-474e-8333-bebe92b16e98",
+      "weights": [
+        6,
+        0,
+        1,
+        1,
+        6,
+        4
+      ],
+      "probabilities": [
+        0.3333,
+        0.0,
+        0.0556,
+        0.0556,
+        0.3333,
+        0.2222
+      ],
+      "special": null,
+      "description": ""
+    },
+    {
+      "name": "Fer Die",
+      "key": "die_e",
+      "id": "b43b8e5b-4891-48ce-a39f-143956862c96",
+      "weights": [
+        3,
+        3,
+        3,
+        3,
+        3,
+        6
+      ],
+      "probabilities": [
+        0.1429,
+        0.1429,
+        0.1429,
+        0.1429,
+        0.1429,
+        0.2857
+      ],
+      "special": null,
+      "description": ""
+    },
+    {
+      "name": "Greasy Die",
+      "key": "zachranaptacka_die_klobas",
+      "id": "93e67a15-6545-46d3-8820-87fd690e1f0d",
+      "weights": [
+        3,
+        2,
+        3,
+        2,
+        3,
+        4
+      ],
+      "probabilities": [
+        0.1765,
+        0.1176,
+        0.1765,
+        0.1176,
+        0.1765,
+        0.2353
+      ],
+      "special": null,
+      "description": ""
+    },
+    {
+      "name": "Grimy Die",
+      "key": "zachranaptacka_die_mud",
+      "id": "8ab8d048-2ca7-4bb4-a0d4-963555750bc9",
+      "weights": [
+        1,
+        5,
+        1,
+        1,
+        7,
+        1
+      ],
+      "probabilities": [
+        0.0625,
+        0.3125,
+        0.0625,
+        0.0625,
+        0.4375,
+        0.0625
+      ],
+      "special": null,
+      "description": ""
+    },
+    {
+      "name": "Grozav's Lucky Die",
+      "key": "zikmunduvtabor_grozavgotchadie",
+      "id": "c57c2cb4-5d16-4fbe-a55c-db20dd740efe",
+      "weights": [
+        1,
+        10,
+        1,
+        1,
+        1,
+        1
+      ],
+      "probabilities": [
+        0.0667,
+        0.6667,
+        0.0667,
+        0.0667,
+        0.0667,
+        0.0667
+      ],
+      "special": null,
+      "description": ""
+    },
+    {
+      "name": "Heavenly Kingdom Die",
+      "key": "diekingdomcome",
+      "id": "8895b262-ddfb-4392-a784-eee616798c96",
+      "weights": [
+        7,
+        2,
+        2,
+        2,
+        2,
+        4
+      ],
+      "probabilities": [
+        0.3684,
+        0.1053,
+        0.1053,
+        0.1053,
+        0.1053,
+        0.2105
+      ],
+      "special": null,
+      "description": ""
+    },
+    {
+      "name": "Holy Trinity Die",
+      "key": "dieholytrinity",
+      "id": "4ede7cfe-e698-4917-a092-a01d8ac3646f",
+      "weights": [
+        4,
+        5,
+        7,
+        1,
+        1,
+        1
+      ],
+      "probabilities": [
+        0.2105,
+        0.2632,
+        0.3684,
+        0.0526,
+        0.0526,
+        0.0526
+      ],
+      "special": null,
+      "description": ""
+    },
+    {
+      "name": "Hugo's Die",
+      "key": "dieskull",
+      "id": "1b1345f6-75c0-4477-b6d7-b9d73ec9d9f0",
+      "weights": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "probabilities": [
+        0.1667,
+        0.1667,
+        0.1667,
+        0.1667,
+        0.1667,
+        0.1667
+      ],
+      "special": null,
+      "description": ""
+    },
+    {
+      "name": "King's Die",
+      "key": "die_kralova",
+      "id": "5a9e23d3-e8dc-4eb7-9805-3bd2fa6d8351",
+      "weights": [
+        4,
+        6,
+        7,
+        8,
+        4,
+        3
+      ],
+      "probabilities": [
+        0.125,
+        0.1875,
+        0.2188,
+        0.25,
+        0.125,
+        0.0938
+      ],
+      "special": null,
+      "description": ""
+    },
+    {
+      "name": "Lousy Gambler's Die",
+      "key": "die_gamblerova_bad",
+      "id": "8ee58bb4-d928-4caf-9246-9a4706299543",
+      "weights": [
+        2,
+        3,
+        2,
+        3,
+        7,
+        3
+      ],
+      "probabilities": [
+        0.1,
+        0.15,
+        0.1,
+        0.15,
+        0.35,
+        0.15
+      ],
+      "special": null,
+      "description": ""
+    },
+    {
+      "name": "Lu Die",
+      "key": "die_lu",
+      "id": "75a0739e-fa75-4f99-be68-e1c3ba30d57e",
+      "weights": [
+        3,
+        3,
+        3,
+        3,
+        3,
+        6
+      ],
+      "probabilities": [
+        0.1429,
+        0.1429,
+        0.1429,
+        0.1429,
+        0.1429,
+        0.2857
+      ],
+      "special": null,
+      "description": ""
+    },
+    {
+      "name": "Lucky Die",
+      "key": "dielucky",
+      "id": "1bd8d5d2-f57e-48c8-8f82-df7ae1ea90d3",
+      "weights": [
+        6,
+        1,
+        2,
+        3,
+        4,
+        6
+      ],
+      "probabilities": [
+        0.2727,
+        0.0455,
+        0.0909,
+        0.1364,
+        0.1818,
+        0.2727
+      ],
+      "special": null,
+      "description": ""
+    },
+    {
+      "name": "Mathematician's Die",
+      "key": "die_matematikova",
+      "id": "11834cfd-bd67-41d8-8fe7-503f5076fa1d",
+      "weights": [
+        4,
+        5,
+        6,
+        7,
+        1,
+        1
+      ],
+      "probabilities": [
+        0.1667,
+        0.2083,
+        0.25,
+        0.2917,
+        0.0417,
+        0.0417
+      ],
+      "special": null,
+      "description": ""
+    },
+    {
+      "name": "Molar Die",
+      "key": "dieteeth_a",
+      "id": "dccf7f80-e965-4666-957c-dbf975381fff",
+      "weights": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "probabilities": [
+        0.1667,
+        0.1667,
+        0.1667,
+        0.1667,
+        0.1667,
+        0.1667
+      ],
+      "special": null,
+      "description": ""
+    },
+    {
+      "name": "Monk's Die",
+      "key": "diecursed",
+      "id": "c4f01ba9-3b75-47e6-81b8-f4da7f58a416",
+      "weights": [
+        8,
+        8,
+        1,
+        1,
+        1,
+        1
+      ],
+      "probabilities": [
+        0.4,
+        0.4,
+        0.05,
+        0.05,
+        0.05,
+        0.05
+      ],
+      "special": null,
+      "description": ""
+    },
+    {
+      "name": "Mother-of-Pearl Die",
+      "key": "problemovejparchant_pearldice",
+      "id": "86b7cd9f-2d1e-4e0d-8267-c5850a71d877",
+      "weights": [
+        3,
+        1,
+        1,
+        1,
+        3,
+        3
+      ],
+      "probabilities": [
+        0.25,
+        0.0833,
+        0.0833,
+        0.0833,
+        0.25,
+        0.25
+      ],
+      "special": null,
+      "description": ""
+    },
+    {
+      "name": "Odd Die",
+      "key": "dieodd",
+      "id": "4c465f33-a20e-4428-b2f5-09cfc6c4f6d7",
+      "weights": [
+        8,
+        2,
+        8,
+        2,
+        8,
+        2
+      ],
+      "probabilities": [
+        0.2667,
+        0.0667,
+        0.2667,
+        0.0667,
+        0.2667,
+        0.0667
+      ],
+      "special": null,
+      "description": ""
+    },
+    {
+      "name": "Ordinary Die",
+      "key": "dienormal",
+      "id": "65ccc0cd-de18-4305-9d64-42bb3c6d8d30",
+      "weights": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "probabilities": [
+        0.1667,
+        0.1667,
+        0.1667,
+        0.1667,
+        0.1667,
+        0.1667
+      ],
+      "special": null,
+      "description": ""
+    },
+    {
+      "name": "Painted Die",
+      "key": "dieblue",
+      "id": "fd2e7345-5584-49d1-a0f9-e69c51d2bdf0",
+      "weights": [
+        3,
+        1,
+        1,
+        1,
+        6,
+        3
+      ],
+      "probabilities": [
+        0.2,
+        0.0667,
+        0.0667,
+        0.0667,
+        0.4,
+        0.2
+      ],
+      "special": null,
+      "description": ""
+    },
+    {
+      "name": "Pie Die",
+      "key": "die_kolacova",
+      "id": "ba357fbc-ba9b-46d1-a743-b31842cd9fd4",
+      "weights": [
+        6,
+        1,
+        3,
+        3,
+        0,
+        0
+      ],
+      "probabilities": [
+        0.4615,
+        0.0769,
+        0.2308,
+        0.2308,
+        0.0,
+        0.0
+      ],
+      "special": null,
+      "description": ""
+    },
+    {
+      "name": "Premolar Die",
+      "key": "dieteeth_b",
+      "id": "55cc9e0d-63b4-491f-a74c-098654f58e61",
+      "weights": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "probabilities": [
+        0.1667,
+        0.1667,
+        0.1667,
+        0.1667,
+        0.1667,
+        0.1667
+      ],
+      "special": null,
+      "description": ""
+    },
+    {
+      "name": "Sad Greaser's Die",
+      "key": "zachranaptacka_die_sad_sergeant",
+      "id": "1f610871-6df4-4c86-a5a2-4df8dc6500df",
+      "weights": [
+        6,
+        6,
+        1,
+        1,
+        6,
+        3
+      ],
+      "probabilities": [
+        0.2609,
+        0.2609,
+        0.0435,
+        0.0435,
+        0.2609,
+        0.1304
+      ],
+      "special": null,
+      "description": ""
+    },
+    {
+      "name": "Saint Antiochus' Die",
+      "key": "die_antiocha",
+      "id": "329d2697-b6d2-452d-9ba9-09649a607740",
+      "weights": [
+        3,
+        1,
+        6,
+        1,
+        1,
+        3
+      ],
+      "probabilities": [
+        0.2,
+        0.0667,
+        0.4,
+        0.0667,
+        0.0667,
+        0.2
+      ],
+      "special": null,
+      "description": ""
+    },
+    {
+      "name": "Shrinking Die",
+      "key": "diebalanced",
+      "id": "aa0b6bc8-e7f6-4777-b931-1ae81d7ef8da",
+      "weights": [
+        2,
+        1,
+        1,
+        1,
+        1,
+        3
+      ],
+      "probabilities": [
+        0.2222,
+        0.1111,
+        0.1111,
+        0.1111,
+        0.1111,
+        0.3333
+      ],
+      "special": null,
+      "description": ""
+    },
+    {
+      "name": "St. Stephen's Die",
+      "key": "die_sarlatan",
+      "id": "b8c8b160-9c66-4484-ae36-e775b39e4191",
+      "weights": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "probabilities": [
+        0.1667,
+        0.1667,
+        0.1667,
+        0.1667,
+        0.1667,
+        0.1667
+      ],
+      "special": null,
+      "description": ""
+    },
+    {
+      "name": "Strip Die",
+      "key": "diestripping",
+      "id": "4306e2d9-f09b-444a-b05d-79c55449ef46",
+      "weights": [
+        4,
+        2,
+        2,
+        2,
+        3,
+        3
+      ],
+      "probabilities": [
+        0.25,
+        0.125,
+        0.125,
+        0.125,
+        0.1875,
+        0.1875
+      ],
+      "special": null,
+      "description": ""
+    },
+    {
+      "name": "Tengri's Die",
+      "key": "die_tengri",
+      "id": "6bfa4927-3af4-4871-8ecb-b3b2bf13cecb",
+      "weights": [
+        2,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "probabilities": [
+        0.2857,
+        0.1429,
+        0.1429,
+        0.1429,
+        0.1429,
+        0.1429
+      ],
+      "special": null,
+      "description": ""
+    },
+    {
+      "name": "Three Die",
+      "key": "zachranaptacka_die_trojak",
+      "id": "85e24c29-d5b7-4792-89e4-19350e3e14ac",
+      "weights": [
+        2,
+        1,
+        4,
+        1,
+        2,
+        1
+      ],
+      "probabilities": [
+        0.1818,
+        0.0909,
+        0.3636,
+        0.0909,
+        0.1818,
+        0.0909
+      ],
+      "special": null,
+      "description": ""
+    },
+    {
+      "name": "Unbalanced Die",
+      "key": "dieunbalanced",
+      "id": "06d3757e-2882-4d75-99f9-1008a4e9d2d1",
+      "weights": [
+        3,
+        4,
+        1,
+        1,
+        2,
+        1
+      ],
+      "probabilities": [
+        0.25,
+        0.3333,
+        0.0833,
+        0.0833,
+        0.1667,
+        0.0833
+      ],
+      "special": null,
+      "description": ""
+    },
+    {
+      "name": "Unlucky Die",
+      "key": "dieadversity",
+      "id": "5ca4ea9d-a556-4051-a90e-ad645eb16b80",
+      "weights": [
+        1,
+        3,
+        2,
+        2,
+        2,
+        1
+      ],
+      "probabilities": [
+        0.0909,
+        0.2727,
+        0.1818,
+        0.1818,
+        0.1818,
+        0.0909
+      ],
+      "special": null,
+      "description": ""
+    },
+    {
+      "name": "Wagoner's Die",
+      "key": "die_vozkova",
+      "id": "1c1c88ca-61dd-4b64-965a-fd1e9a840364",
+      "weights": [
+        1,
+        5,
+        6,
+        2,
+        2,
+        2
+      ],
+      "probabilities": [
+        0.0556,
+        0.2778,
+        0.3333,
+        0.1111,
+        0.1111,
+        0.1111
+      ],
+      "special": null,
+      "description": ""
+    },
+    {
+      "name": "Weighted Die",
+      "key": "prepadeni_diebarn",
+      "id": "f8e3162a-dff1-4099-a60f-05be4e40f7ca",
+      "weights": [
+        10,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "probabilities": [
+        0.6667,
+        0.0667,
+        0.0667,
+        0.0667,
+        0.0667,
+        0.0667
+      ],
+      "special": null,
+      "description": ""
+    },
+    {
+      "name": "Wisdom Tooth Die",
+      "key": "dieteeth_c",
+      "id": "3a6e12fe-a494-4a34-85a9-ebdf4f1d3a14",
+      "weights": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "probabilities": [
+        0.1667,
+        0.1667,
+        0.1667,
+        0.1667,
+        0.1667,
+        0.1667
+      ],
+      "special": null,
+      "description": ""
+    }
+  ],
+  "equivalences": [
+    [
+      "Ci Die",
+      "Fer Die",
+      "Lu Die"
+    ],
+    [
+      "Hugo's Die",
+      "Molar Die",
+      "Ordinary Die",
+      "Premolar Die",
+      "St. Stephen's Die",
+      "Wisdom Tooth Die"
+    ]
+  ]
+}
