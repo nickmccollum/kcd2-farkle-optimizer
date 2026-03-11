@@ -3,6 +3,7 @@ const DATA_BASE = '../data';
 const MAX_DISPLAY = 100;
 const LEADERBOARD_SHOW = 50;
 const COLLECT_LIMIT_OTHER = 50000;
+const STORAGE_KEY = 'kcd2-farkle-inventory';
 
 let catalog = null;
 let leaderboard = null;
@@ -39,13 +40,70 @@ async function init() {
         setupSortControls();
         document.getElementById('loading-overlay').classList.add('hidden');
         document.getElementById('main-content').classList.remove('hidden');
-        applyPreset('starter');
+        const saved = loadState();
+        if (saved) {
+            inventory.clear();
+            for (const [name, count] of Object.entries(saved.inventory)) {
+                inventory.set(name, Math.min(6, Math.max(0, count)));
+                updateCardUI(name);
+            }
+            excludeJoker = saved.excludeJoker !== false;
+            const jokerCheckbox = document.getElementById('exclude-joker');
+            if (jokerCheckbox) jokerCheckbox.checked = excludeJoker;
+            onInventoryChanged();
+            renderLeaderboard();
+        } else {
+            applyPreset('starter');
+        }
         updateMyResultsStatus();
         loadBinary();
     } catch (e) {
         document.getElementById('loading-overlay').innerHTML =
             `<p style="color:#9a4a4a">Failed to load data. Make sure you're serving from the repo root.<br><code>python3 -m http.server 8080</code></p>`;
         console.error(e);
+    }
+}
+
+function saveState() {
+    try {
+        const dieNames = new Set(catalog.dice.map(d => d.name));
+        const obj = {};
+        for (const [name, count] of inventory) {
+            if (dieNames.has(name) && count > 0) obj[name] = count;
+        }
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+            inventory: obj,
+            excludeJoker
+        }));
+    } catch (e) {
+        console.warn('Could not save inventory to localStorage', e);
+    }
+}
+
+function loadState() {
+    try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return null;
+        const data = JSON.parse(raw);
+        if (!data || typeof data.inventory !== 'object') return null;
+        const dieNames = new Set(catalog.dice.map(d => d.name));
+        const inventory = {};
+        let total = 0;
+        for (const [name, count] of Object.entries(data.inventory)) {
+            if (!dieNames.has(name)) continue;
+            const n = Math.min(6, Math.max(0, Number(count) || 0));
+            if (n > 0) {
+                inventory[name] = n;
+                total += n;
+            }
+        }
+        if (total > 200) return null;
+        return {
+            inventory,
+            excludeJoker: data.excludeJoker !== false
+        };
+    } catch (e) {
+        return null;
     }
 }
 
@@ -168,7 +226,7 @@ function renderDiceGrid() {
     }
 
     grid.innerHTML = '';
-    for (const die of sorted) {
+    for (const [idx, die] of sorted.entries()) {
         const card = document.createElement('div');
         card.className = 'dice-card';
         card.dataset.die = die.name;
@@ -196,6 +254,7 @@ function renderDiceGrid() {
         }).join('');
 
         const eName = escHtml(die.name);
+        const ariaName = die.name.replace(/"/g, '&quot;');
         card.innerHTML = `
             <div class="dice-card-top">
                 <span class="dice-name" title="${eName}">${eName}</span>
@@ -207,12 +266,13 @@ function renderDiceGrid() {
                     <div class="face-labels">${labels}</div>
                 </div>
                 <div class="count-controls">
-                    <button class="count-btn minus" data-die="${eName}">−</button>
+                    <button type="button" class="count-btn minus" data-die="${eName}" aria-label="Remove one ${ariaName}">−</button>
                     <span class="count-value" data-die="${eName}">0</span>
-                    <button class="count-btn plus" data-die="${eName}">+</button>
+                    <button type="button" class="count-btn plus" data-die="${eName}" aria-label="Add one ${ariaName}">+</button>
                 </div>
             </div>`;
 
+        card.style.animationDelay = `${idx * 40}ms`;
         grid.appendChild(card);
     }
 
@@ -274,6 +334,7 @@ function onInventoryChanged() {
     }
 
     scheduleFilter();
+    saveState();
 }
 
 function setupClearButton() {
@@ -338,6 +399,7 @@ function setupJokerFilter() {
         excludeJoker = e.target.checked;
         renderLeaderboard();
         scheduleFilter();
+        saveState();
     });
 }
 
